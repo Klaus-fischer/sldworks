@@ -6,6 +6,7 @@ namespace SIM.SldWorks.BasePlugin;
 
 using System;
 using System.Collections.Concurrent;
+using System.Linq;
 using System.Runtime.InteropServices;
 using SolidWorks.Interop.sldworks;
 using SW=SolidWorks.Interop.sldworks;
@@ -63,7 +64,9 @@ public class DocumentManager : IDisposable
         {
             isNew = true;
             this.RegisterEvents(rawModel);
-            return new Model(rawModel, ptr, this.OnModelDestroyed);
+            var model = new Model(rawModel, ptr);
+            model.OnDestroyed += this.OnModelDestroyed;
+            return model;
         });
 
         if (isNew && raiseOpenedEvent)
@@ -185,7 +188,7 @@ public class DocumentManager : IDisposable
         return 0;
     }
 
-    private void OnModelDestroyed(Model model)
+    private void OnModelDestroyed(Model model, int _)
     {
         this.CleanupModel(model);
     }

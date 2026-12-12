@@ -10,7 +10,7 @@ using SolidWorks.Interop.swconst;
 
 public class Model : IDisposable
 {
-    private readonly Action<Model> onDestroyed;
+    public event ModelDestroyedHandler? OnDestroyed;
 
     public IModelDoc2 UnsafeObject { get; }
 
@@ -26,11 +26,10 @@ public class Model : IDisposable
 
     public bool IsDrawing => this.DocumentType == swDocumentTypes_e.swDocDRAWING;
 
-    internal Model(IModelDoc2 rawModel, IntPtr comPointer, Action<Model> onDestroyed)
+    internal Model(IModelDoc2 rawModel, IntPtr comPointer)
     {
         this.UnsafeObject = rawModel ?? throw new ArgumentNullException(nameof(rawModel));
         this.ComPointer = comPointer;
-        this.onDestroyed = onDestroyed;
 
         this.DocumentType = (swDocumentTypes_e)this.UnsafeObject.GetType();
         this.FilePath = this.UnsafeObject.GetPathName() ?? string.Empty;
@@ -78,7 +77,7 @@ public class Model : IDisposable
     private int OnNativeDestroy(int destroyType)
     {
         this.UnregisterDestroyEvent();
-        this.onDestroyed.Invoke(this);
+        this.OnDestroyed?.Invoke(this, destroyType);
         return 0;
     }
 
