@@ -10,9 +10,11 @@ using SolidWorks.Interop.swconst;
 
 public class Model : IDisposable
 {
+    private ModelPropertyHandler? modelPropertyHandler;
+
     public event ModelDestroyedHandler? OnDestroyed;
 
-    public IModelDoc2 UnsafeObject { get; }
+    public IModelDoc2 UnsafeObject { get; private set; }
 
     public IntPtr ComPointer { get; }
 
@@ -81,25 +83,17 @@ public class Model : IDisposable
         return 0;
     }
 
-    public string GetCustomProperty(string propertyName, string configuration = "")
-    {
-        var mgr = this.UnsafeObject.Extension.CustomPropertyManager[configuration];
-        mgr.Get6(propertyName, false, out _, out string resolvedValue, out _, out _);
-        return resolvedValue ?? string.Empty;
-    }
+    public IPropertyHandler Properties => this.modelPropertyHandler
+        ??= new ModelPropertyHandler(() => this.UnsafeObject, string.Empty);
 
-    public void SetCustomProperty(string propertyName, string value, string configuration = "")
+    public IPropertyHandler GetPropertyHandler(string configurationName)
     {
-        var mgr = this.UnsafeObject.Extension.CustomPropertyManager[configuration];
-        mgr.Add3(
-            propertyName,
-            (int)swCustomInfoType_e.swCustomInfoText,
-            value,
-            (int)swCustomPropertyAddOption_e.swCustomPropertyDeleteAndAdd);
+        return new ModelPropertyHandler(() => this.UnsafeObject, configurationName);
     }
 
     public void Dispose()
     {
         this.UnregisterDestroyEvent();
+        this.UnsafeObject = null!;
     }
 }
