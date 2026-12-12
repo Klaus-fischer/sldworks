@@ -9,7 +9,8 @@ using System.Collections.Concurrent;
 using System.Linq;
 using System.Runtime.InteropServices;
 using SolidWorks.Interop.sldworks;
-using SW=SolidWorks.Interop.sldworks;
+using SolidWorks.Interop.swconst;
+using SW = SolidWorks.Interop.sldworks;
 
 public class DocumentManager : IDisposable
 {
@@ -64,7 +65,18 @@ public class DocumentManager : IDisposable
         {
             isNew = true;
             this.RegisterEvents(rawModel);
-            var model = new Model(rawModel, ptr);
+            var type = (swDocumentTypes_e)rawModel.GetType();
+
+            Model model = type switch
+            {
+                swDocumentTypes_e.swDocPART => new PartModel(rawModel, ptr),
+                swDocumentTypes_e.swDocASSEMBLY => new AssemblyModel(rawModel, ptr),
+                swDocumentTypes_e.swDocDRAWING => new DrawingModel(rawModel, ptr),
+                swDocumentTypes_e.swDocIMPORTED_PART => new PartModel(rawModel, ptr),
+                swDocumentTypes_e.swDocIMPORTED_ASSEMBLY => new AssemblyModel(rawModel, ptr),
+                _ => new VoidModel(rawModel, ptr),
+            };
+
             model.OnDestroyed += this.OnModelDestroyed;
             return model;
         });

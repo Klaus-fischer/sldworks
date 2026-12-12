@@ -6,9 +6,8 @@ namespace SIM.SldWorks.BasePlugin;
 
 using System;
 using SolidWorks.Interop.sldworks;
-using SolidWorks.Interop.swconst;
 
-public class Model : IDisposable
+public abstract class Model : IDisposable
 {
     private ModelPropertyHandler? modelPropertyHandler;
 
@@ -18,22 +17,12 @@ public class Model : IDisposable
 
     public IntPtr ComPointer { get; }
 
-    public swDocumentTypes_e DocumentType { get; }
-
     public string FilePath { get; private set; }
-
-    public bool IsPart => this.DocumentType == swDocumentTypes_e.swDocPART;
-
-    public bool IsAssembly => this.DocumentType == swDocumentTypes_e.swDocASSEMBLY;
-
-    public bool IsDrawing => this.DocumentType == swDocumentTypes_e.swDocDRAWING;
 
     internal Model(IModelDoc2 rawModel, IntPtr comPointer)
     {
         this.UnsafeObject = rawModel ?? throw new ArgumentNullException(nameof(rawModel));
         this.ComPointer = comPointer;
-
-        this.DocumentType = (swDocumentTypes_e)this.UnsafeObject.GetType();
         this.FilePath = this.UnsafeObject.GetPathName() ?? string.Empty;
 
         this.RegisterDestroyEvent();
@@ -44,39 +33,11 @@ public class Model : IDisposable
         this.FilePath = this.UnsafeObject.GetPathName() ?? string.Empty;
     }
 
-    private void RegisterDestroyEvent()
-    {
-        if (this.UnsafeObject is PartDoc part)
-        {
-            part.DestroyNotify2 += this.OnNativeDestroy;
-        }
-        else if (this.UnsafeObject is AssemblyDoc assembly)
-        {
-            assembly.DestroyNotify2 += this.OnNativeDestroy;
-        }
-        else if (this.UnsafeObject is DrawingDoc drawing)
-        {
-            drawing.DestroyNotify2 += this.OnNativeDestroy;
-        }
-    }
+    protected abstract void RegisterDestroyEvent();
 
-    private void UnregisterDestroyEvent()
-    {
-        if (this.UnsafeObject is PartDoc part)
-        {
-            part.DestroyNotify2 -= this.OnNativeDestroy;
-        }
-        else if (this.UnsafeObject is AssemblyDoc assembly)
-        {
-            assembly.DestroyNotify2 -= this.OnNativeDestroy;
-        }
-        else if (this.UnsafeObject is DrawingDoc drawing)
-        {
-            drawing.DestroyNotify2 -= this.OnNativeDestroy;
-        }
-    }
+    protected abstract void UnregisterDestroyEvent();
 
-    private int OnNativeDestroy(int destroyType)
+    protected int OnNativeDestroy(int destroyType)
     {
         this.UnregisterDestroyEvent();
         this.OnDestroyed?.Invoke(this, destroyType);
@@ -95,5 +56,99 @@ public class Model : IDisposable
     {
         this.UnregisterDestroyEvent();
         this.UnsafeObject = null!;
+    }
+}
+
+internal class VoidModel : Model
+{
+    internal VoidModel(IModelDoc2 rawModel, IntPtr comPointer)
+        : base(rawModel, comPointer)
+    {
+    }
+
+    protected override void RegisterDestroyEvent()
+    {
+    }
+
+    protected override void UnregisterDestroyEvent()
+    {
+    }
+}
+
+public class PartModel : Model
+{
+    public IPartDoc UnsavePart => (IPartDoc)this.UnsafeObject;
+
+    internal PartModel(IModelDoc2 rawModel, IntPtr comPointer)
+        : base(rawModel, comPointer)
+    {
+    }
+
+    protected override void RegisterDestroyEvent()
+    {
+        if (this.UnsafeObject is PartDoc part)
+        {
+            part.DestroyNotify2 += this.OnNativeDestroy;
+        }
+    }
+
+    protected override void UnregisterDestroyEvent()
+    {
+        if (this.UnsafeObject is PartDoc part)
+        {
+            part.DestroyNotify2 -= this.OnNativeDestroy;
+        }
+    }
+}
+
+public class AssemblyModel : Model
+{
+    public IAssemblyDoc UnsaveAssembly => (IAssemblyDoc)this.UnsafeObject;
+
+    internal AssemblyModel(IModelDoc2 rawModel, IntPtr comPointer)
+        : base(rawModel, comPointer)
+    {
+    }
+
+    protected override void RegisterDestroyEvent()
+    {
+        if (this.UnsafeObject is AssemblyDoc assembly)
+        {
+            assembly.DestroyNotify2 += this.OnNativeDestroy;
+        }
+    }
+
+    protected override void UnregisterDestroyEvent()
+    {
+        if (this.UnsafeObject is AssemblyDoc assembly)
+        {
+            assembly.DestroyNotify2 -= this.OnNativeDestroy;
+        }
+    }
+}
+
+public class DrawingModel : Model
+{
+    public IDrawingDoc UnsaveDrawing => (IDrawingDoc)this.UnsafeObject;
+
+    internal DrawingModel(IModelDoc2 rawModel, IntPtr comPointer)
+        : base(rawModel, comPointer)
+    {
+    }
+
+    protected override void RegisterDestroyEvent()
+    {
+        if (this.UnsafeObject is DrawingDoc drawing)
+        {
+            drawing.DestroyNotify2 += this.OnNativeDestroy;
+        }
+    }
+
+    protected override void UnregisterDestroyEvent()
+    {
+        if (this.UnsafeObject is DrawingDoc drawing)
+        {
+            drawing.DestroyNotify2 -= this.OnNativeDestroy;
+        }
     }
 }
