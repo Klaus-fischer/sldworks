@@ -1,0 +1,5 @@
+<Solution>
+    <Project Path="Abstractions/SIM.SldWorks.Abstractions.csproj" />
+    <Project Path="BasePlugin/SIM.SldWorks.BasePlugin.csproj" />
+    <Project Path="Bootloader/SIM.SldWorks.Bootloader.csproj" />
+</Solution>
