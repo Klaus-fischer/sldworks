@@ -15,12 +15,22 @@ using Microsoft.Win32;
 using SIM.SldWorks.Abstractions;
 using SolidWorks.Interop.swpublished;
 
+#if NET8_0
 [Guid("999B54F2-71D1-46E5-A37B-E855FDC69F14")]
+#else
+[Guid("A4D612EF-B1F9-4281-AA36-73B9E6FB77F8")]
+#endif
 [ComVisible(true)]
 public class SwBootloader : ISwAddin
 {
+#if NET8_0
     private readonly Dictionary<int, (PluginLoadContext Context, ICustomSwAddin Addin)> addins = new();
+#else
+    private readonly Dictionary<int, ICustomSwAddin> addins = new();
 
+#endif
+
+    /// <inheritdoc/>
     public bool ConnectToSW(object swApp, int cookie)
     {
         var baseDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!;
@@ -37,7 +47,7 @@ public class SwBootloader : ISwAddin
             return false;
         }
 
-        int slotIndex = 1;
+        var slotIndex = 1;
 
         foreach (var pluginPath in config.Plugins)
         {
@@ -48,8 +58,12 @@ public class SwBootloader : ISwAddin
 
             try
             {
+#if NET8_0
                 var context = new PluginLoadContext(pluginPath);
                 var assembly = context.LoadFromAssemblyPath(pluginPath);
+#else
+                var assembly = Assembly.LoadFrom(pluginPath);
+#endif
 
                 var addinTypes = assembly.GetTypes()
                     .Where(t => typeof(ICustomSwAddin).IsAssignableFrom(t) && !t.IsInterface && !t.IsAbstract);
@@ -61,7 +75,11 @@ public class SwBootloader : ISwAddin
                         int baseCommandId = slotIndex * 1000;
                         addin.OnConnect(swApp, cookie, baseCommandId, slotIndex);
 
+#if NET8_0
                         this.addins[slotIndex] = (context, addin);
+#else
+                        this.addins[slotIndex] = addin;
+#endif
                         slotIndex++;
                     }
                 }
@@ -77,7 +95,11 @@ public class SwBootloader : ISwAddin
 
     public bool DisconnectFromSW()
     {
+#if NET8_0
         foreach (var (context, addin) in this.addins.Values)
+#else
+        foreach (var addin in this.addins.Values)
+#endif
         {
             try
             {
@@ -87,7 +109,9 @@ public class SwBootloader : ISwAddin
             {
             }
 
+#if NET8_0
             context.Unload();
+#endif
         }
 
         this.addins.Clear();
@@ -98,7 +122,11 @@ public class SwBootloader : ISwAddin
     {
         if (int.TryParse(idStr, out int id) && this.addins.TryGetValue(id / 1000, out var entry))
         {
+#if NET8_0
             entry.Addin.ExecuteCommand(id);
+#else
+            entry.ExecuteCommand(id);
+#endif
         }
     }
 
@@ -106,7 +134,11 @@ public class SwBootloader : ISwAddin
     {
         if (int.TryParse(idStr, out int id) && this.addins.TryGetValue(id / 1000, out var entry))
         {
+#if NET8_0
             return (int)entry.Addin.CanExecuteCommand(id);
+#else
+            return (int)entry.CanExecuteCommand(id);
+#endif
         }
 
         return 0;
@@ -120,7 +152,11 @@ public class SwBootloader : ISwAddin
             string keyPath = $@"SOFTWARE\SolidWorks\Addins\{{{t.GUID}}}";
             using var rk = Registry.LocalMachine.CreateSubKey(keyPath);
             rk.SetValue(null, 0);
+#if NET8_0
             rk.SetValue("Description", "SIM SOLIDWORKS .NET 8 Plugin Bootloader");
+#else
+            rk.SetValue("Description", "SIM SOLIDWORKS .NET-Framework 48 Plugin Bootloader");
+#endif
             rk.SetValue("Title", "SIM Plugin Bootloader");
 
             string startupPath = $@"Software\SolidWorks\AddInsStartup\{{{t.GUID}}}";

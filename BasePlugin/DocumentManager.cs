@@ -10,11 +10,10 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using SolidWorks.Interop.sldworks;
 using SolidWorks.Interop.swconst;
-using SW = SolidWorks.Interop.sldworks;
 
 public class DocumentManager : IDisposable
 {
-    private readonly SW.SldWorks swApp;
+    private readonly SldWorks swApp;
     private readonly ConcurrentDictionary<IntPtr, Model> documents = new();
 
     public event Action<Model>? ModelOpened;
@@ -25,9 +24,9 @@ public class DocumentManager : IDisposable
 
     public event Action<Model>? SelectionChanged;
 
-    public DocumentManager(SW.ISldWorks swApp)
+    public DocumentManager(ISldWorks swApp)
     {
-        this.swApp = (SW.SldWorks)swApp;
+        this.swApp = (SldWorks)swApp;
 
         this.swApp.FileOpenPostNotify += this.OnFileOpenPost;
         this.swApp.FileNewNotify2 += this.OnFileNew;

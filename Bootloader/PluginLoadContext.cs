@@ -4,6 +4,8 @@
 
 namespace SIM.SldWorks.Bootloader;
 
+#if NET8_0
+
 using System.Reflection;
 using System.Runtime.Loader;
 
@@ -28,6 +30,7 @@ public class PluginLoadContext : AssemblyLoadContext
         }
 
         string? assemblyPath = this.resolver.ResolveAssemblyToPath(assemblyName);
-        return assemblyPath != null ? LoadFromAssemblyPath(assemblyPath) : null;
+        return assemblyPath != null ? this.LoadFromAssemblyPath(assemblyPath) : null;
     }
 }
+#endif

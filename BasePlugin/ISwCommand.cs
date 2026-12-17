@@ -2,36 +2,35 @@
 // Copyright (c) SIM Automation. All rights reserved.
 // </copyright>
 
-namespace SIM.SldWorks.BasePlugin
+namespace SIM.SldWorks.BasePlugin;
+
+public interface ISwCommand
 {
-    public interface ISwCommand
-    {
-        string Title { get; }
+    string Title { get; }
 
-        string Tooltip { get; }
+    string Tooltip { get; }
 
-        int ImageIndex { get; }
+    int ImageIndex { get; }
 
-        bool IsEnabled();
+    bool IsEnabled();
 
-        void Execute();
-    }
+    void Execute();
+}
 
-    public interface ICheckableCommand : ISwCommand
-    {
-        bool IsChecked { get; }
-    }
+public interface ICheckableCommand : ISwCommand
+{
+    bool IsChecked { get; }
+}
 
-    public abstract class SwCommandBase : ISwCommand
-    {
-        public abstract string Title { get; }
+public abstract class SwCommandBase : ISwCommand
+{
+    public abstract string Title { get; }
 
-        public virtual string Tooltip => this.Title;
+    public virtual string Tooltip => this.Title;
 
-        public virtual int ImageIndex => 0;
+    public virtual int ImageIndex => 0;
 
-        public virtual bool IsEnabled() => true;
+    public virtual bool IsEnabled() => true;
 
-        public abstract void Execute();
-    }
+    public abstract void Execute();
 }

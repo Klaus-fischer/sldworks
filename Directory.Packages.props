@@ -26,6 +26,7 @@
     <PackageVersion Include="MSTest.TestAdapter" Version="3.7.3" />
     <PackageVersion Include="MSTest.TestFramework" Version="3.7.3" />
     <PackageVersion Include="PDFSharp" Version="6.1.1" />
+    <PackageVersion Include="PolySharp" Version="1.17.1" />
     <PackageVersion Include="QuestPDF" Version="2026.2.1" />
     <PackageVersion Include="Serilog.Extensions.Logging" Version="9.0.0" />
     <PackageVersion Include="Serilog.Sinks.File" Version="6.0.0" />
@@ -35,5 +36,6 @@
     <PackageVersion Include="System.DirectoryServices.AccountManagement" Version="9.0.1" />
     <PackageVersion Include="System.IO.Packaging" Version="9.0.1" />
     <PackageVersion Include="System.Management" Version="10.0.7" />
+    <PackageVersion Include="System.Text.Json" Version="11.0.1" />
   </ItemGroup>
 </Project>

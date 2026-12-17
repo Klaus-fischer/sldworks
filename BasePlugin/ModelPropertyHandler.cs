@@ -1,4 +1,4 @@
-﻿// <copyright file="ModelPropertHandler.cs" company="SIM Automation">
+// <copyright file="ModelPropertyHandler.cs" company="SIM Automation">
 // Copyright (c) SIM Automation. All rights reserved.
 // </copyright>
 
